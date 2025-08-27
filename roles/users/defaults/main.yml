@@ -1,0 +1,19 @@
+# This file is used to define the users that will be created and managed by the role.
+# You can add or remove users as needed.
+# The users will be created with the specified attributes in the tasks defined in roles/users/tasks/main.yml.
+
+# boolean to determine if the users should be created
+create_users: true
+
+execute_tasks: false
+
+# list of users to be managed
+users:
+  - badra
+  - alice
+  - bob
+
+# string to define the default shell for the users
+default_shell: /bin/bash
+
+

@@ -1,0 +1,38 @@
+---
+
+#- import_tasks: packages.yml
+
+- name: Vérifier user_password
+  debug:
+    var: user_password
+
+- name: Creer l'utilisateur badra sur toutes les machines
+  user:
+    name: "{{ item }}"
+    comment: "Compte administrateur securité"
+    shell: "{{ default_shell }}"
+    create_home: true
+    state: present
+  loop: "{{ users }}"
+  when: create_users
+
+- name: Ajouter la clé publique de l'utilisateur badra
+  authorized_key:
+    user: badra
+    state: present
+    key: "{{ lookup('file', '~/.ssh/id_ed25519.pub') }}"
+  when: execute_tasks
+
+- name: Ajouter l'utilisateur badra au groupe sudo
+  user:
+    name: "{{ item }}"
+    groups: sudo
+    append: true
+  loop: "{{ users }}"
+  when: execute_tasks
+
+- name: configurer le mot de passe de l'utilisateur badra
+  user:
+    name: "{{ item }}"
+    password: "{{ user_password }}" #"{{ 'pass123' | password_hash('sha512') }}" # Remplacez 'your_password_here' par le mot de passe souhaité
+  loop: "{{ users }}"

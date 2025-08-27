@@ -1,0 +1,22 @@
+---
+- name: string variable test
+  debug:
+    var: string_variable
+
+- name: Boolean variable test
+  debug:
+    msg: "Create users is set to {{ create_users }}"
+  when: create_users
+
+- name: afficher la liste meal
+  debug:
+    var: meal
+
+- name: referencer un item de la liste meal
+  debug:
+    msg: "Le premier repas est : {{ meal[0] }}"
+
+- name: afficher la liste des variables de la liste meal
+  debug:
+    msg: "Le repas est : {{ item }}"
+  loop: "{{ meal }}"

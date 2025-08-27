@@ -1,0 +1,11 @@
+---
+- name: Installer le paquet acl pour la gestion des ACL
+  apt:
+    name: acl
+    state: present
+
+- name: règle d'accès 1 pour le répertoire /home/ubuntu
+  command: setfacl -R -m u:badra:rwx /home/ubuntu 
+  
+- name: règle d'accès 2 pour le répertoire /home/ubuntu
+  command: setfacl -R -m d:u:badra:rwx /home/ubuntu

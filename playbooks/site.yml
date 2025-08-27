@@ -1,0 +1,8 @@
+---
+- name: fichier de configuration principal
+  hosts: pmt-servers
+  become: yes
+  roles:
+    - users
+    #- acl
+    #- nginx

@@ -1,0 +1,14 @@
+---
+- name: allow user badra to type sudo command without password
+  hosts: pmt-servers
+  become: true
+  tasks:
+    - name: Allow user badra to run sudo commands without a password
+      copy:
+        dest: /etc/sudoers.d/badra
+        content: "badra ALL=(ALL) NOPASSWD: ALL" # This line allows the user badra to run any command as any user without a password
+        owner: root
+        group: root
+        mode: '0440'
+
+        

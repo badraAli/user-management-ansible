@@ -1,0 +1,157 @@
+1. Racine du projet
+ansible-nginx/
+├── ansible.cfg
+├── inventory/
+├── playbooks/
+├── group_vars/
+└── roles/
+
+1. ansible.cfg
+    Fichier de configuration locale pour ce projet.
+    Détermine l’inventaire par défaut, les roles par défaut, le chemin de ta clé SSH, l’utilisateur distant (ubuntu), et désactive la vérification des fingerprints.
+    Avantage : tu n’as pas à répéter les options dans chaque commande.
+
+
+2. Inventaire
+inventory/
+└── production
+
+    But : Lister les serveurs sur lesquels Ansible doit agir.
+    production contient tes hôtes classés par groupes (ex. webservers).
+    Tu peux avoir plusieurs fichiers pour gérer différents environnements (dev, staging, prod).
+
+
+3. Variables par groupes ou par hôtes
+group_vars/
+└── webservers.yml
+
+    But : Définir des variables appliquées à tous les hôtes d’un groupe.
+    Exemple : nginx_listen_port, nginx_root.
+    Il existe aussi un dossier host_vars/ (non utilisé ici) pour définir des variables spécifiques à un serveur.
+
+
+4. Playbooks
+playbooks/
+└── site.yml
+
+    But : Contient les instructions principales à exécuter.
+    Un playbook associe :
+        Un groupe de serveurs (ex. webservers)
+        Des rôles ou des tâches
+    Ici, site.yml déploie simplement le rôle nginx sur les deux EC2.
+
+
+
+5. Rôles
+roles/
+└── nginx/
+    ├── tasks/
+    ├── handlers/
+    ├── templates/
+    ├── files/
+    ├── defaults/
+    └── meta/
+
+Chaque rôle est une unité autonome qui configure un service ou une fonctionnalité précise.
+Le rôle nginx installe et configure le serveur web.
+
+Contenu du rôle :
+    tasks/
+        Contient les actions à exécuter, dans main.yml.
+        Ex. : installer Nginx, copier un fichier HTML, déployer la config.
+    
+    handlers/
+        Contient des actions déclenchées uniquement quand un fichier change.
+        Ex. : redémarrer Nginx si la config est modifiée.
+
+    templates/
+        Contient des fichiers dynamiques au format Jinja2 (*.j2).
+        Ex. : nginx.conf.j2 est rempli avec les variables avant d’être copié.
+    
+    files/
+        Contient des fichiers statiques copiés tels quels.
+        Ex. : index.html.
+    
+    defaults/
+        Contient les variables par défaut du rôle (main.yml).
+        Elles ont faible priorité et peuvent être surchargées par group_vars ou un playbook.
+
+    meta/
+        Contient la métadonnée du rôle, notamment les dépendances vers d’autres rôles.
+        Ici, dependencies: [] car Nginx n’a pas besoin d’autres rôles.
+
+
+
+6. Flux de travail
+
+ansible-playbook -i inventory/production playbooks/site.yml
+
+Voici ce qu’il se passe :
+
+    Ansible lit ansible.cfg pour la config et l’inventaire.
+    Charge les serveurs cibles du groupe webservers dans inventory/production.
+    Applique les variables depuis group_vars/webservers.yml.
+    Exécute le playbook site.yml, qui appelle le rôle nginx.
+    Le rôle exécute ses tasks, copie ses files, et applique ses templates.
+    Si des fichiers sont modifiés, les handlers sont notifiés et exécutés (redémarrage de Nginx).
+
+
+Cette structure est standardisée, ce qui te permet :
+    De gérer plusieurs services facilement (ex. ajouter un rôle mysql)
+    D’avoir des environnements séparés (dev, staging, production)
+    De réutiliser les rôles dans d’autres projets
+
+
+
+ansible-playbook -i inventory/hosts playbooks/site.yml --check
+
+
+passing variable at runtime
+ansible-playbook -i inventory/hosts playbooks/site.yml --extra-vars '{"version":"test"}' --check
+
+
+---------------------------------------------------------------------------------------------------------------------------
+ANSIBLE VAULT
+
+1. Create vault
+ansible-vault create ./roles/users/defaults/secrets.yml
+
+2. Edit vault
+ansible-vault edit ./roles/users/defaults/secrets.yml
+
+3. View vault
+ansible-vault view ./roles/users/defaults/secrets.yml
+
+4. Chiffrer un fichier existant
+ansible-vault encrypt group_vars/webservers.yml
+
+5. Dechiffrer
+ansible-vault decrypt group_vars/webservers.yml
+
+
+RUNNING ANSIBLE PLAYBOOK WITH VAULT
+
+1. Run the playbook with --ask-vault-pass
+--ask-vault-pass
+
+2. Run the playbook with --vault-password-file
+--vault-password-file
+
+echo "monMotDePasseVault" > .vault_pass.txt
+chmod 600 .vault_pass.txt
+
+ansible-playbook -i inventory/production playbooks/site.yml --vault-password-file .vault_pass.txt
+
+3. Environnement Variable
+export ANSIBLE_VAULT_PASSWORD_FILE=./ansible-vault.pass
+
+--------
+Utiliser Ansible pour générer le hash directement
+ansible all -i localhost, -m debug -a "msg={{ 'pass123' | password_hash('sha512') }}"
+
+afficher la liste des variables chargé par ansible
+ansible-inventory -i inventory/hosts --graph --vars --ask-vault-pass
+
+execute passing extra variable
+ansible-playbook -i inventory/hosts playbooks/site.yml -e @group_vars/all.yml --ask-vault-pass
+-e @group_vars/all.yml --ask-vault-pass associate extra variable to the playbook -- chemin vers le fichier des variables chiffrer

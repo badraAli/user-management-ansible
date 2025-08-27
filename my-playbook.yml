@@ -1,0 +1,40 @@
+---
+- name: Automate user management on my ec2 instances
+  hosts: pmt-servers
+  become: true
+  tasks:
+    - name: Creer l'utilisateur badra sur toutes les machines
+      user:
+        name: badra
+        comment: "Compte administrateur securité"
+        shell: /bin/bash
+        create_home: true
+        state: present # Assure que l'utilisateur est présent
+
+    - name: Ajouter la clé publique de l'utilisateur badra
+      authorized_key:
+        user: badra
+        state: present
+        key: "{{ lookup('file', '~/.ssh/id_ed25519.pub') }}"
+
+    - name: Ajouter l'utilisateur badra au groupe sudo
+      user:
+        name: badra
+        groups: sudo
+        append: true
+    
+    - name: configurer le mot de passe de l'utilisateur badra
+      user:
+        name: badra
+        password: "{{ 'pass123' | password_hash('sha512') }}" # Remplacez 'your_password_here' par le mot de passe souhaité
+
+    - name: Installer le paquet acl pour la gestion des ACL
+      apt:
+        name: acl
+        state: present
+    
+    - name: règle d'accès 1 pour le répertoire /home/ubuntu
+      command: setfacl -R -m u:badra:rwx /home/ubuntu 
+      
+    - name: règle d'accès 2 pour le répertoire /home/ubuntu
+      command: setfacl -R -m d:u:badra:rwx /home/ubuntu

@@ -1,0 +1,13 @@
+# This file is part of the Ansible user management role.
+
+# boolean to determine if the users should be created
+create_users: false
+
+# string to define the default shell for the users
+string_variable: "This is a string variable for testing purposes"
+
+# list of meal
+meal:
+  - breakfast
+  - lunch
+  - dinner
